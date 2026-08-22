@@ -1,4 +1,5 @@
 # loop-ollama -- Self-Built ReAct Agent Loop for Local Ollama Models
+[![Gitee](https://img.shields.io/badge/Gitee-mirror-c71d23?logo=gitee)](https://gitee.com/perrylink/loop-ollama)
 
 > 在给定硬件上榨取本地模型的最高编程效能——零 API 费用、零数据外泄、离线可用。 / Squeeze maximum coding performance from local models on your hardware -- zero API cost, zero data leaks, fully offline.
 
