@@ -479,3 +479,12 @@ class TestLoadValidation:
         state_mgr.state_file.write_text(json.dumps(invalid_state))
         with pytest.raises(StateSchemaValidationError):
             state_mgr.load()
+
+
+def test_save_unserializable_raises_state_write_error(tmp_path):
+    """不可序列化对象应转为 StateWriteError，而不是 AttributeError。"""
+    mgr = StateManager(state_dir=str(tmp_path / "state"))
+    state = mgr.create_new(task="unserializable")
+    state["bad"] = object()
+    with pytest.raises(StateWriteError):
+        mgr.save(state)

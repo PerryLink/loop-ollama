@@ -395,7 +395,11 @@ class ReactLoop:
                 action, reason = route_decision
 
                 if action == "terminate":
-                    self.state_mgr.update_termination(state, reason, reason)
+                    if state.get("task_complete"):
+                        status = "complete"
+                    else:
+                        status = reason.split(":", 1)[0].strip() or reason
+                    self.state_mgr.update_termination(state, status, reason)
                     self.log.info(f"T{turn} 收敛路由终止: {reason}")
                     break
                 elif action == "pause":

@@ -456,6 +456,18 @@ class GuardLayer:
         """
         cmd_lower = command.lower()
 
+        if layer == 'L0':
+            # 语义化检查 rm：正则只能匹配特定参数顺序，标准 rm 变体
+            # (rm -fr /, rm -r -f /, rm --recursive --force / 等) 需要按
+            # shell token 解析，避免参数顺序/合并写法绕过。危险参数
+            # 可出现在任意位置。
+            if self._is_catastrophic_rm(command):
+                return (
+                    'L0 灾难操作: 递归+强制删除根目录'
+                    f' | 命令: {command[:100]}'
+                )
+            return None
+
         if layer == 'L1':
             # 额外: sudo 配合危险参数
             if 'sudo' in cmd_lower:
@@ -506,6 +518,74 @@ class GuardLayer:
                 )
 
         return None
+
+    @staticmethod
+    def _is_catastrophic_rm(command: str) -> bool:
+        """按 shell token 判断是否为递归强制删除根目录的 rm 命令。
+
+        覆盖参数顺序与合并写法（``-fr``、``-r -f``、``--recursive
+        --force``、``-Rf`` 等）。仅在同时具有递归与强制标志、且目标
+        为根路径（``/``、``/*``、``//``）时返回 True。
+        """
+        try:
+            lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+            lexer.whitespace_split = True
+            lexer.commenters = ""
+            tokens = list(lexer)
+        except ValueError:
+            tokens = command.split()
+
+        separators = {';', '&&', '||', '|', '&', '\n'}
+        segments: list[list[str]] = []
+        current: list[str] = []
+        for token in tokens:
+            if token in separators:
+                if current:
+                    segments.append(current)
+                current = []
+            else:
+                current.append(token)
+        if current:
+            segments.append(current)
+
+        wrappers = {'sudo', 'env', 'command', 'nohup', 'time', 'nice'}
+        for segment in segments:
+            rm_index: Optional[int] = None
+            for i, token in enumerate(segment):
+                if os.path.basename(token) == 'rm':
+                    if i == 0 or segment[0] in wrappers:
+                        rm_index = i
+                    break
+            if rm_index is None:
+                continue
+
+            recursive = False
+            force = False
+            targets: list[str] = []
+            end_of_options = False
+            for token in segment[rm_index + 1:]:
+                if not end_of_options and token == '--':
+                    end_of_options = True
+                    continue
+                if not end_of_options and token.startswith('-') and token != '-':
+                    if token == '--recursive':
+                        recursive = True
+                    elif token == '--force':
+                        force = True
+                    elif not token.startswith('--'):
+                        flags = token[1:]
+                        if 'r' in flags or 'R' in flags:
+                            recursive = True
+                        if 'f' in flags:
+                            force = True
+                else:
+                    targets.append(token)
+
+            if recursive and force and any(
+                re.fullmatch(r'/+(\*)?', target) for target in targets
+            ):
+                return True
+        return False
 
     def check_file_path(self, file_path: str) -> dict[str, Any]:
         """检查文件路径是否在受保护目录下。

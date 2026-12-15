@@ -174,7 +174,8 @@ class HardwareDetector:
         try:
             import psutil  # type: ignore[import]
             return round(psutil.virtual_memory().total / (1024**3), 2)
-        except ImportError:
+        except Exception:
+            # psutil 缺失或运行期失败（如 /proc 读取异常）都回退到系统方式
             pass
 
         # macOS fallback

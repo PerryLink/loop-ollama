@@ -127,15 +127,78 @@ class TestMain:
         captured = capsys.readouterr()
         assert "loop-ollama" in captured.out
 
+    @patch("src.cli.ReactLoop")
+    @patch("src.cli.ConvergenceController")
+    @patch("src.cli.FaultToleranceEngine")
+    @patch("src.cli.GuardLayer")
+    @patch("src.cli.StateManager")
+    @patch("src.cli.OllamaClient")
     @patch("src.cli.Config")
-    def test_main_with_task_and_model(self, mock_config_cls):
+    def test_main_with_task_and_model(
+        self, mock_config_cls, mock_client_cls, mock_state_mgr_cls,
+        mock_guard_cls, mock_ft_cls, mock_conv_cls, mock_loop_cls,
+    ):
         mock_config = MagicMock()
         mock_config.default_model = "qwen2.5-coder:7b"
         mock_config.ollama_base_url = "http://localhost:11434"
+        mock_config.state_dir = "/tmp/loop-ollama-state"
+        mock_config.max_turns = 5
+        mock_config.convergence_rounds = 2
+        mock_config.tier3_max_consecutive = 3
+        mock_config.auto_model_upgrade = False
+        mock_config.get.return_value = 3
         mock_config_cls.return_value = mock_config
+
+        mock_client = MagicMock()
+        mock_client.health_check.return_value = True
+        mock_client_cls.return_value = mock_client
+
+        mock_loop = MagicMock()
+        mock_loop.run.return_value = {
+            "session_id": "abc123",
+            "task_complete": True,
+            "termination": {"status": "complete", "exit_reason": "task_complete"},
+        }
+        mock_loop_cls.return_value = mock_loop
 
         result = main(["--model", "qwen2.5-coder:7b", "--task", "hello"])
         assert result == 0
+        mock_loop.run.assert_called_once_with(
+            task="hello", model_name="qwen2.5-coder:7b"
+        )
+
+    @patch("src.cli.ReactLoop")
+    @patch("src.cli.ConvergenceController")
+    @patch("src.cli.FaultToleranceEngine")
+    @patch("src.cli.GuardLayer")
+    @patch("src.cli.StateManager")
+    @patch("src.cli.OllamaClient")
+    @patch("src.cli.Config")
+    def test_goal_alias_runs_react_loop(
+        self, mock_config_cls, mock_client_cls, mock_state_mgr_cls,
+        mock_guard_cls, mock_ft_cls, mock_conv_cls, mock_loop_cls,
+    ):
+        mock_config = MagicMock()
+        mock_config.default_model = "llama3"
+        mock_config.ollama_base_url = "http://localhost:11434"
+        mock_config.state_dir = "/tmp/loop-ollama-state"
+        mock_config.max_turns = 3
+        mock_config.convergence_rounds = 2
+        mock_config.tier3_max_consecutive = 3
+        mock_config.auto_model_upgrade = False
+        mock_config.get.return_value = 3
+        mock_config_cls.return_value = mock_config
+        mock_client_cls.return_value.health_check.return_value = True
+        mock_loop_cls.return_value.run.return_value = {
+            "session_id": "abc123",
+            "termination": {"status": "limit_reached", "exit_reason": "max turns"},
+        }
+
+        result = main(["--goal", "build a CLI", "--model", "llama3"])
+        assert result == 1  # non-complete termination
+        mock_loop_cls.return_value.run.assert_called_once_with(
+            task="build a CLI", model_name="llama3"
+        )
 
     @patch("src.cli.HardwareDetector")
     @patch("src.cli.OllamaClient")

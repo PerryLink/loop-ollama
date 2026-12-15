@@ -2,6 +2,20 @@
 
 All notable changes to loop-ollama will be documented in this file.
 
+## [Unreleased]
+
+### Fixed
+
+- CLI `--task`/`--goal` now actually runs the ReAct loop (`ReactLoop.run`) with the guard layer, convergence controller, and fault-tolerance engine wired in, instead of printing a "not implemented" stub. `--goal` (the command documented in the README) is accepted as an alias of `--task`.
+- Guard L0 now parses `rm` arguments semantically, blocking recursive+force root deletion regardless of flag order or combined form (`rm -fr /`, `rm -r -f /`, `rm --recursive --force /`, `rm -Rf /`).
+- `StateManager.save()` catches `TypeError`/`ValueError` instead of the non-existent `json.JSONEncodeError`, so unserializable state raises `StateWriteError` instead of `AttributeError`.
+- `ReactLoop` termination now records the proper termination status instead of using the human-readable reason as both status and reason.
+- Hardware detector falls back to `/proc/meminfo` when `psutil` fails at runtime, not only when it is missing.
+- Packaging: `setuptools.packages.find` now locates the `src` package and includes `prompts/`, `regex_lib/`, and `tool_schemas/` as package data, so the `loop-ollama` console script and wheel actually work.
+- `src/main.py` now adds the project root (not `src/`) to `sys.path`, so the documented PyInstaller entry point runs directly (`python src/main.py --version`).
+- README: PyInstaller entry point corrected to `src/main.py`; removed the nonexistent `--auto-upgrade` CLI flag and documented the real config key.
+- Tests: fixed `test_detect_ram_fallback_linux` to isolate `psutil`, and added regression tests for rm variants, guard/state writes, and CLI ReAct wiring.
+
 ## [0.1.0] - 2026-06-13
 
 ### Added

@@ -286,7 +286,7 @@ class StateManager:
             except (OSError, PermissionError):
                 pass  # 部分文件系统不支持目录 fsync
 
-        except (OSError, PermissionError, json.JSONEncodeError) as e:
+        except (OSError, PermissionError, TypeError, ValueError) as e:
             raise StateWriteError(
                 f"状态文件写入失败: {e}"
             ) from e

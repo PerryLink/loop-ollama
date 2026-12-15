@@ -43,7 +43,15 @@ build = [
 loop-ollama = "src.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["."]
+include = ["src*"]
+
+[tool.setuptools.package-data]
+src = [
+    "prompts/*.j2",
+    "regex_lib/*.json",
+    "tool_schemas/*.json",
+]
 
 [tool.ruff]
 target-version = "py310"

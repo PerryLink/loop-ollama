@@ -633,3 +633,28 @@ class TestCheckFilePathEdgeCases:
         """L4 未激活时允许所有路径"""
         result = guard_minimal.check_file_path("/etc/passwd")
         assert result["allowed"] is True
+
+
+class TestL0RmArgumentVariants:
+    """L0: rm 参数顺序/合并写法不应绕过根目录删除拦截。"""
+
+    @pytest.mark.parametrize(
+        "command",
+        [
+            "rm -fr /",
+            "rm -r -f /",
+            "rm -f -r /",
+            "rm --recursive --force /",
+            "rm -Rf /",
+            "rm -rf --no-preserve-root /",
+        ],
+    )
+    def test_variants_blocked_by_l0(self, guard_safe, guard_minimal, command):
+        for guard in (guard_safe, guard_minimal):
+            result = guard.check_command(command)
+            assert result["allowed"] is False, command
+            assert result["blocked_by"] == "L0", (command, result)
+
+    def test_non_root_target_allowed_by_minimal_l0(self, guard_minimal):
+        result = guard_minimal.check_command("rm -rf /tmp/build-output")
+        assert result["allowed"] is True

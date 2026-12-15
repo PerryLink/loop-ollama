@@ -40,12 +40,12 @@ git clone https://github.com/PerryLink/loop-ollama.git
 cd loop-ollama
 pip install -r requirements.txt
 
-# Run directly
+# Run directly ( --goal and --task are equivalent )
 python -m src.cli --goal "Build a simple Flask API" --model llama3
 
-# Or build standalone binary with PyInstaller
+# Or build standalone binary with PyInstaller (entry point: src/main.py)
 pip install pyinstaller
-pyinstaller --onefile src/cli.py --name loop-ollama
+pyinstaller --onefile src/main.py --name loop-ollama
 ./dist/loop-ollama --goal "Refactor the auth module"
 ```
 
@@ -60,7 +60,7 @@ A: Grade S models (>=32B parameters, e.g., Qwen 2.5 32B, Llama 3 70B) deliver ne
 A: Local models produce malformed JSON tool calls far more often than cloud APIs. Tier-1 (12 regex patterns) fixes common JSON syntax errors. If that fails, Tier-2 retries with a simplified prompt and strict schema constraints. If that also fails, Tier-3 falls back to plain-text extraction using 12 heuristic rules. This layered approach maximizes the chance of a successful parse without wasting tokens on endless retries.
 
 **Q: How does model auto-upgrade work?**
-A: When a B/C/D-graded model encounters a P1-severity issue (core functionality failure), the `ModelDetector` queries Ollama for all locally available models, ranks them by capability score, and prompts the user to switch. If `--auto-upgrade` is set, it switches automatically for the remainder of the session.
+A: When a B/C/D-graded model encounters a P1-severity issue (core functionality failure), the `ModelDetector` queries Ollama for all locally available models, ranks them by capability score, and prompts the user to switch. Auto-upgrade is controlled by `agent.auto_model_upgrade` in `~/.loop-ollama/config.json` (enabled by default); set it to `false` to disable automatic switching. There is no `--auto-upgrade` CLI flag.
 
 ---
 
@@ -87,12 +87,12 @@ git clone https://github.com/PerryLink/loop-ollama.git
 cd loop-ollama
 pip install -r requirements.txt
 
-# 直接运行
+# 直接运行（--goal 与 --task 等价）
 python -m src.cli --goal "构建一个简单的 Flask API" --model llama3
 
-# 或使用 PyInstaller 构建独立二进制文件
+# 或使用 PyInstaller 构建独立二进制文件（入口：src/main.py）
 pip install pyinstaller
-pyinstaller --onefile src/cli.py --name loop-ollama
+pyinstaller --onefile src/main.py --name loop-ollama
 ./dist/loop-ollama --goal "重构认证模块"
 ```
 
@@ -107,7 +107,7 @@ pyinstaller --onefile src/cli.py --name loop-ollama
 答：本地模型产生格式错误的 JSON 工具调用的频率远高于云端 API。Tier-1（12 个正则模式）修复常见的 JSON 语法错误。若失败，Tier-2 使用简化的提示词和严格的 schema 约束重试。若仍失败，Tier-3 降级为使用 12 条启发式规则进行纯文本提取。这种分层方法在不过度浪费 token 的情况下最大化成功解析的概率。
 
 **问：模型自动升级是如何工作的？**
-答：当 B/C/D 级模型遇到 P1 严重问题（核心功能故障）时，`ModelDetector` 查询 Ollama 获取所有本地可用模型，按能力分数排序，并提示用户切换。若设置了 `--auto-upgrade`，则自动切换并在当前会话的剩余时间内继续使用。
+答：当 B/C/D 级模型遇到 P1 严重问题（核心功能故障）时，`ModelDetector` 查询 Ollama 获取所有本地可用模型，按能力分数排序，并提示用户切换。自动升级由 `~/.loop-ollama/config.json` 中的 `agent.auto_model_upgrade` 控制（默认开启）；设为 `false` 可关闭自动切换。不存在 `--auto-upgrade` 命令行开关。
 
 ---
 

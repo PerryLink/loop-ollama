@@ -7,7 +7,7 @@ loop-ollama HardwareDetector 单元测试。
 
 import sys
 from pathlib import Path
-from unittest.mock import patch, MagicMock
+from unittest.mock import patch, MagicMock, mock_open
 
 import pytest
 
@@ -162,13 +162,13 @@ def test_detect_ram_psutil_available(detector):
 
 def test_detect_ram_fallback_linux(detector):
     """psutil 不可用时回退 /proc/meminfo。"""
-    mock_f = MagicMock()
-    mock_f.__enter__.return_value = ["MemTotal:       16384000 kB\n"]
-    with patch("builtins.open", return_value=mock_f):
-        with patch.object(detector, "_detect_ram") as mock_ram:
-            mock_ram.side_effect = None  # 不 mock，测试默认逻辑
-        result = detector._detect_ram()
-    assert result > 0
+    meminfo = "MemTotal:       16384000 kB\nMemFree:        1000 kB\n"
+    with patch.dict("sys.modules", {"psutil": None}):
+        with patch("platform.system", return_value="Linux"):
+            with patch("builtins.open", mock_open(read_data=meminfo)) as m_open:
+                result = detector._detect_ram()
+    assert result == pytest.approx(15.62)
+    m_open.assert_called_once()
 
 
 def test_detect_ram_default_fallback(detector):
@@ -264,3 +264,14 @@ def test_recommendation_no_gpu(detector):
         rec = detector.get_hardware_adapted_recommendations()
         assert rec["recommended_grade"] == "D"
         assert "Qwen" in rec["recommended_model"] or "TinyLlama" in rec["recommended_model"]
+
+def test_detect_ram_psutil_runtime_error_falls_back(detector):
+    """psutil 运行期抛异常（如 /proc 解析失败）时仍回退到 /proc/meminfo。"""
+    bad_psutil = MagicMock()
+    bad_psutil.virtual_memory.side_effect = KeyError("MemTotal:")
+    meminfo = "MemTotal:       16384000 kB\n"
+    with patch.dict("sys.modules", {"psutil": bad_psutil}):
+        with patch("platform.system", return_value="Linux"):
+            with patch("builtins.open", mock_open(read_data=meminfo)):
+                result = detector._detect_ram()
+    assert result == pytest.approx(15.62)

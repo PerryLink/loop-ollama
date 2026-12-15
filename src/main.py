@@ -58,10 +58,12 @@ def main() -> int:
     Returns:
         CLI 退出码。
     """
-    # 确保 src/ 包在导入路径中
+    # 确保项目根目录（src/ 的父目录）在导入路径中，才能执行 `from src.cli import ...`
+    # 直接运行 `python src/main.py` 时 sys.path[0] 是 src/，这里必须补上父目录。
     src_dir = os.path.dirname(os.path.abspath(__file__))
-    if src_dir not in sys.path:
-        sys.path.insert(0, os.path.dirname(src_dir))
+    project_root = os.path.dirname(src_dir)
+    if project_root not in sys.path:
+        sys.path.insert(0, project_root)
 
     # 委托给 CLI
     from src.cli import main as cli_main

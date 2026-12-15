@@ -18,10 +18,16 @@ from typing import Optional
 
 from . import __version__
 from .config import Config
+from .convergence_controller import ConvergenceController
+from .fault_tolerance import FaultToleranceEngine
+from .guard_layer import GuardLayer
 from .hardware_detector import HardwareDetector
 from .logger import Logger
 from .model_detector import ModelDetector
 from .ollama_client import OllamaClient
+from .react_loop import ReactLoop
+from .state_manager import StateManager
+from .tool_registry import ToolRegistry
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -78,8 +84,8 @@ def _build_parser() -> argparse.ArgumentParser:
     )
 
     parser.add_argument(
-        "--task", type=str, default=None,
-        help="要执行的编程任务描述文本",
+        "--task", "--goal", dest="task", type=str, default=None,
+        help="要执行的编程任务描述文本（--goal 为等价别名）",
     )
 
     return parser
@@ -287,13 +293,97 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(f"\nloop-ollama v{__version__}")
         return 0
 
-    # --task + --model 模式（Phase 2 之后实现）
-    cfg = Config()
+    if not args.task or not str(args.task).strip():
+        print("错误: 需要 --task/--goal 提供任务描述", file=sys.stderr)
+        return 1
+
+    return cmd_run(args)
+
+
+def cmd_run(args: argparse.Namespace) -> int:
+    """执行 ReAct 主循环（--task / --goal）。
+
+    Args:
+        args: 解析后的命令行参数。
+
+    Returns:
+        0 任务完成，1 失败/非完成终止。
+    """
+    cfg = Config(args.config)
     cfg.load()
-    print("loop-ollama ReAct loop 尚未实现（Phase 2 计划中）。")
-    print(f"  任务: {args.task or '(无)'}")
-    print(f"  模型: {args.model or cfg.default_model or '(未设置)'}")
-    return 0
+    log = Logger()
+
+    model = args.model or cfg.default_model
+    if not model:
+        print(
+            "错误: 未指定模型。请使用 --model <名称> 或先运行 --init 设置默认模型。",
+            file=sys.stderr,
+        )
+        return 1
+
+    client = OllamaClient(base_url=cfg.ollama_base_url)
+    if not client.health_check():
+        print(
+            f"错误: Ollama 服务未响应 ({cfg.ollama_base_url})。"
+            "请确认已安装并启动 Ollama (ollama serve)。",
+            file=sys.stderr,
+        )
+        return 1
+
+    if args.safe:
+        guard_config = {"safe_mode": True, "auto_mode": False, "model_grade": "A"}
+    elif args.unsafe:
+        # unsafe 仍保留 L0 灾难操作拦截（GuardLayer 的最低保障）
+        guard_config = {"safe_mode": False, "auto_mode": False, "model_grade": "A"}
+    else:
+        guard_config = {"safe_mode": False, "auto_mode": True, "model_grade": "A"}
+
+    state_mgr = StateManager(state_dir=str(cfg.state_dir))
+    guard = GuardLayer(guard_config)
+    fault_tolerance = FaultToleranceEngine(
+        model_grade="A",
+        tier2_max_retries=cfg.get("agent.tier2_max_retries", 3),
+        tier3_max_consecutive=cfg.tier3_max_consecutive,
+    )
+    convergence = ConvergenceController(
+        state_manager=state_mgr,
+        convergence_rounds_default=cfg.convergence_rounds,
+        model_grade="A",
+        auto_upgrade_enabled=cfg.auto_model_upgrade,
+        tier3_max_consecutive=cfg.tier3_max_consecutive,
+        max_turns=cfg.max_turns,
+    )
+    loop = ReactLoop(
+        ollama_client=client,
+        state_manager=state_mgr,
+        config=cfg,
+        tool_registry=ToolRegistry,
+        convergence_controller=convergence,
+        fault_tolerance=fault_tolerance,
+        guard_layer=guard,
+    )
+
+    _print_header()
+    print(f"任务: {args.task}")
+    print(f"模型: {model}")
+    print(f"护栏: safe={args.safe} auto={args.auto} unsafe={args.unsafe}")
+    print()
+
+    try:
+        state = loop.run(task=args.task, model_name=model)
+    except KeyboardInterrupt:
+        print("\n已中断（KeyboardInterrupt）。状态文件保留在磁盘。", file=sys.stderr)
+        return 130
+
+    termination = state.get("termination", {})
+    status = termination.get("status", "unknown")
+    print()
+    print(f"会话: {state.get('session_id', '(未知)')}")
+    print(f"终止状态: {status}")
+    print(f"原因: {termination.get('exit_reason', '')}")
+    print(f"状态文件: {state_mgr.state_file}")
+    log.info(f"--run finished session={state.get('session_id')} status={status}")
+    return 0 if status == "complete" else 1
 
 
 if __name__ == "__main__":
