@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
-from src.timeout_manager import TimeoutManager, ModelTimeoutStats
+from loop_ollama.timeout_manager import TimeoutManager, ModelTimeoutStats
 
 
 # ── Fixtures ──────────────────────────────────────────────────
@@ -22,7 +22,7 @@ from src.timeout_manager import TimeoutManager, ModelTimeoutStats
 @pytest.fixture
 def tm():
     """创建基础 TimeoutManager 实例（mock Logger）。"""
-    with patch("src.timeout_manager.Logger", autospec=False) as mock_logger:
+    with patch("loop_ollama.timeout_manager.Logger", autospec=False) as mock_logger:
         mock_logger.get_instance.return_value = MagicMock()
         yield TimeoutManager(alpha=0.3, multiplier=3.0,
                              min_timeout=5.0, max_timeout=60.0)
@@ -34,7 +34,7 @@ def tm():
 class TestInit:
     """初始化参数校验。"""
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_default_constructor(self, mock_logger):
         mock_logger.get_instance.return_value = MagicMock()
         tm = TimeoutManager()
@@ -43,7 +43,7 @@ class TestInit:
         assert tm._min_timeout == 5.0
         assert tm._max_timeout == 120.0
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_custom_params(self, mock_logger):
         mock_logger.get_instance.return_value = MagicMock()
         tm = TimeoutManager(alpha=0.5, multiplier=2.0,
@@ -53,7 +53,7 @@ class TestInit:
         assert tm._min_timeout == 10.0
         assert tm._max_timeout == 90.0
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_alpha_out_of_range_raises(self, mock_logger):
         mock_logger.get_instance.return_value = MagicMock()
         with pytest.raises(ValueError):
@@ -61,13 +61,13 @@ class TestInit:
         with pytest.raises(ValueError):
             TimeoutManager(alpha=1.5)
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_multiplier_below_1_raises(self, mock_logger):
         mock_logger.get_instance.return_value = MagicMock()
         with pytest.raises(ValueError):
             TimeoutManager(multiplier=0.5)
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_invalid_timeout_bounds_raise(self, mock_logger):
         mock_logger.get_instance.return_value = MagicMock()
         with pytest.raises(ValueError):
@@ -329,7 +329,7 @@ class TestModelTimeoutStats:
 class TestThreadSafety:
     """线程安全基础验证。"""
 
-    @patch("src.timeout_manager.Logger", autospec=False)
+    @patch("loop_ollama.timeout_manager.Logger", autospec=False)
     def test_concurrent_records_no_crash(self, mock_logger):
         import threading
         mock_logger.get_instance.return_value = MagicMock()

@@ -41,11 +41,11 @@ cd loop-ollama
 pip install -r requirements.txt
 
 # Run directly ( --goal and --task are equivalent )
-python -m src.cli --goal "Build a simple Flask API" --model llama3
+python -m loop_ollama.cli --goal "Build a simple Flask API" --model llama3
 
-# Or build standalone binary with PyInstaller (entry point: src/main.py)
+# Or build standalone binary with PyInstaller (entry point: src/loop_ollama/main.py)
 pip install pyinstaller
-pyinstaller --onefile src/main.py --name loop-ollama
+pyinstaller --onefile src/loop_ollama/main.py --name loop-ollama
 ./dist/loop-ollama --goal "Refactor the auth module"
 ```
 
@@ -88,11 +88,11 @@ cd loop-ollama
 pip install -r requirements.txt
 
 # 直接运行（--goal 与 --task 等价）
-python -m src.cli --goal "构建一个简单的 Flask API" --model llama3
+python -m loop_ollama.cli --goal "构建一个简单的 Flask API" --model llama3
 
-# 或使用 PyInstaller 构建独立二进制文件（入口：src/main.py）
+# 或使用 PyInstaller 构建独立二进制文件（入口：src/loop_ollama/main.py）
 pip install pyinstaller
-pyinstaller --onefile src/main.py --name loop-ollama
+pyinstaller --onefile src/loop_ollama/main.py --name loop-ollama
 ./dist/loop-ollama --goal "重构认证模块"
 ```
 

@@ -18,8 +18,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.fault_tolerance import FaultToleranceEngine
-from src.ollama_client import ChatResponse
+from loop_ollama.fault_tolerance import FaultToleranceEngine
+from loop_ollama.ollama_client import ChatResponse
 
 
 # ── Fixtures ──────────────────────────────────────────────────

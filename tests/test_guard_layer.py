@@ -19,7 +19,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.guard_layer import GuardLayer
+from loop_ollama.guard_layer import GuardLayer
 
 
 # ── Fixtures ──────────────────────────────────────────────────
@@ -351,7 +351,7 @@ class TestL4PathProtection:
     def test_allow_project_path(self, guard_safe):
         """允许普通项目路径"""
         result = guard_safe.check_file_path(
-            "/home/user/projects/myapp/src/main.py"
+            "/home/user/projects/myapp/src/loop_ollama/main.py"
         )
         assert result["allowed"] is True
 

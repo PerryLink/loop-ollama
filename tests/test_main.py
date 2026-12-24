@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.main import _resolve_resource_path
+from loop_ollama.main import _resolve_resource_path
 
 
 class TestResolveResourcePath:

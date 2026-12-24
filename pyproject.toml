@@ -40,14 +40,14 @@ build = [
 ]
 
 [project.scripts]
-loop-ollama = "src.cli:main"
+loop-ollama = "loop_ollama.cli:main"
 
 [tool.setuptools.packages.find]
-where = ["."]
-include = ["src*"]
+where = ["src"]
+include = ["loop_ollama*"]
 
 [tool.setuptools.package-data]
-src = [
+loop_ollama = [
     "prompts/*.j2",
     "regex_lib/*.json",
     "tool_schemas/*.json",
@@ -88,7 +88,7 @@ markers = [
 ]
 
 [tool.coverage.run]
-source = ["src"]
+source = ["src/loop_ollama"]
 omit = ["tests/*"]
 
 [tool.coverage.report]

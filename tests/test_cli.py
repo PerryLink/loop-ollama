@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.cli import (
+from loop_ollama.cli import (
     _build_parser,
     _print_header,
     cmd_version,
@@ -127,13 +127,13 @@ class TestMain:
         captured = capsys.readouterr()
         assert "loop-ollama" in captured.out
 
-    @patch("src.cli.ReactLoop")
-    @patch("src.cli.ConvergenceController")
-    @patch("src.cli.FaultToleranceEngine")
-    @patch("src.cli.GuardLayer")
-    @patch("src.cli.StateManager")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.ReactLoop")
+    @patch("loop_ollama.cli.ConvergenceController")
+    @patch("loop_ollama.cli.FaultToleranceEngine")
+    @patch("loop_ollama.cli.GuardLayer")
+    @patch("loop_ollama.cli.StateManager")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.Config")
     def test_main_with_task_and_model(
         self, mock_config_cls, mock_client_cls, mock_state_mgr_cls,
         mock_guard_cls, mock_ft_cls, mock_conv_cls, mock_loop_cls,
@@ -167,13 +167,13 @@ class TestMain:
             task="hello", model_name="qwen2.5-coder:7b"
         )
 
-    @patch("src.cli.ReactLoop")
-    @patch("src.cli.ConvergenceController")
-    @patch("src.cli.FaultToleranceEngine")
-    @patch("src.cli.GuardLayer")
-    @patch("src.cli.StateManager")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.ReactLoop")
+    @patch("loop_ollama.cli.ConvergenceController")
+    @patch("loop_ollama.cli.FaultToleranceEngine")
+    @patch("loop_ollama.cli.GuardLayer")
+    @patch("loop_ollama.cli.StateManager")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.Config")
     def test_goal_alias_runs_react_loop(
         self, mock_config_cls, mock_client_cls, mock_state_mgr_cls,
         mock_guard_cls, mock_ft_cls, mock_conv_cls, mock_loop_cls,
@@ -200,10 +200,10 @@ class TestMain:
             task="build a CLI", model_name="llama3"
         )
 
-    @patch("src.cli.HardwareDetector")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.ModelDetector")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.HardwareDetector")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.ModelDetector")
+    @patch("loop_ollama.cli.Config")
     def test_main_check_flag_runs_check(
         self, mock_config_cls, mock_model_detector_cls,
         mock_client_cls, mock_hw_cls
@@ -246,10 +246,10 @@ class TestMain:
         assert result == 0
         mock_client.health_check.assert_called_once()
 
-    @patch("src.cli.HardwareDetector")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.ModelDetector")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.HardwareDetector")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.ModelDetector")
+    @patch("loop_ollama.cli.Config")
     def test_main_check_health_failure_returns_1(
         self, mock_config_cls, mock_model_detector_cls,
         mock_client_cls, mock_hw_cls
@@ -275,10 +275,10 @@ class TestMain:
         result = main(["--check"])
         assert result == 1
 
-    @patch("src.cli.HardwareDetector")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.ModelDetector")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.HardwareDetector")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.ModelDetector")
+    @patch("loop_ollama.cli.Config")
     def test_main_check_no_models_returns_1(
         self, mock_config_cls, mock_model_detector_cls,
         mock_client_cls, mock_hw_cls
@@ -302,10 +302,10 @@ class TestMain:
         result = main(["--check"])
         assert result == 1
 
-    @patch("src.cli.HardwareDetector")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.ModelDetector")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.HardwareDetector")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.ModelDetector")
+    @patch("loop_ollama.cli.Config")
     def test_main_init_succeeds(
         self, mock_config_cls, mock_model_detector_cls,
         mock_client_cls, mock_hw_cls
@@ -348,10 +348,10 @@ class TestMain:
         result = main(["--init"])
         assert result == 0
 
-    @patch("src.cli.HardwareDetector")
-    @patch("src.cli.OllamaClient")
-    @patch("src.cli.ModelDetector")
-    @patch("src.cli.Config")
+    @patch("loop_ollama.cli.HardwareDetector")
+    @patch("loop_ollama.cli.OllamaClient")
+    @patch("loop_ollama.cli.ModelDetector")
+    @patch("loop_ollama.cli.Config")
     def test_main_init_no_models_returns_0(
         self, mock_config_cls, mock_model_detector_cls,
         mock_client_cls, mock_hw_cls
@@ -379,13 +379,13 @@ class TestMain:
         result = main(["--init"])
         assert result == 0
 
-    @patch("src.cli.OllamaClient")
+    @patch("loop_ollama.cli.OllamaClient")
     def test_main_init_ollama_down_returns_1(self, mock_client_cls):
         mock_client = MagicMock()
         mock_client.health_check.return_value = False
         mock_client_cls.return_value = mock_client
 
-        with patch("src.cli.Config") as mock_config_cls:
+        with patch("loop_ollama.cli.Config") as mock_config_cls:
             mock_config = MagicMock()
             mock_config.ollama_base_url = "http://localhost:11434"
             mock_config_cls.return_value = mock_config

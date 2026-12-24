@@ -116,7 +116,7 @@ def sample_state_dict() -> dict[str, Any]:
 @pytest.fixture
 def test_config(temp_dir: str) -> Any:
     """创建一个临时目录中的 Config 实例。"""
-    from src.config import Config
+    from loop_ollama.config import Config
     config_path = os.path.join(temp_dir, "config.json")
     cfg = Config(config_path=config_path)
     cfg.load()
@@ -131,7 +131,7 @@ def test_config(temp_dir: str) -> Any:
 @pytest.fixture
 def test_state_manager(temp_dir: str) -> Any:
     """创建一个临时目录中的 StateManager 实例。"""
-    from src.state_manager import StateManager
+    from loop_ollama.state_manager import StateManager
     state_dir = os.path.join(temp_dir, "state")
     return StateManager(state_dir=state_dir)
 
@@ -144,7 +144,7 @@ def test_state_manager(temp_dir: str) -> Any:
 @pytest.fixture
 def mock_ollama_client(mocker: Any) -> Any:
     """创建一个 mock 的 OllamaClient 实例。"""
-    from src.ollama_client import OllamaClient, ChatResponse
+    from loop_ollama.ollama_client import OllamaClient, ChatResponse
 
     client = OllamaClient(base_url="http://mock:11434")
 

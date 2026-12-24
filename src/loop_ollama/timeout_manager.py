@@ -24,7 +24,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Optional
 
-from src.logger import Logger
+from loop_ollama.logger import Logger
 
 # ═══════════════════════════════════════════
 # 数据类

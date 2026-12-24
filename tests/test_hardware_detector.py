@@ -13,7 +13,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.hardware_detector import HardwareDetector
+from loop_ollama.hardware_detector import HardwareDetector
 
 
 # ── Fixtures ────────────────────────────────────────────────────

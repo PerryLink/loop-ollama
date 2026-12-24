@@ -5,10 +5,10 @@ loop-ollama CLI 入口模块。
 安全模式（--safe/--auto/--unsafe）、首次初始化（--init）等功能。
 
 Usage:
-    python -m src.cli --version
-    python -m src.cli --check
-    python -m src.cli --init
-    python -m src.cli --model qwen2.5-coder:7b --auto
+    python -m loop_ollama.cli --version
+    python -m loop_ollama.cli --check
+    python -m loop_ollama.cli --init
+    python -m loop_ollama.cli --model qwen2.5-coder:7b --auto
 """
 
 import argparse

@@ -18,7 +18,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.convergence_controller import ConvergenceController
+from loop_ollama.convergence_controller import ConvergenceController
 
 
 # ── Fixtures ──────────────────────────────────────────────────

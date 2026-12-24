@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import pytest
-from src.prompt_builder import PromptBuilder
+from loop_ollama.prompt_builder import PromptBuilder
 
 
 # ── 示例工具定义 ──────────────────────────────────────────────

@@ -14,7 +14,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.ollama_client import (
+from loop_ollama.ollama_client import (
     OllamaClient,
     ChatResponse,
     OllamaConnectionError,
@@ -34,7 +34,7 @@ def client():
 
 @pytest.fixture
 def mock_requests():
-    with patch("src.ollama_client.requests") as mock_req:
+    with patch("loop_ollama.ollama_client.requests") as mock_req:
         yield mock_req
 
 

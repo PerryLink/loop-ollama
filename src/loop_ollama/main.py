@@ -2,11 +2,11 @@
 loop-ollama 主入口 — PyInstaller 引导点.
 
 本文件是 PyInstaller 单文件二进制的入口脚本。
-运行时直接委托给 `src.cli.main()` 处理所有 CLI 逻辑。
+运行时直接委托给 `loop_ollama.cli.main()` 处理所有 CLI 逻辑。
 
 编译:
     pyinstaller build/loop-ollama.spec --clean --noconfirm
-    等效: pyinstaller --onefile src/main.py --name loop-ollama
+    等效: pyinstaller --onefile src/loop_ollama/main.py --name loop-ollama
 
 Usage:
     loop-ollama --version
@@ -53,20 +53,20 @@ def main() -> int:
 
     引导顺序：
         1. 确保项目根目录在 sys.path 中（PyInstaller 兼容）
-        2. 调用 src.cli.main()
+        2. 调用 loop_ollama.cli.main()
 
     Returns:
         CLI 退出码。
     """
-    # 确保项目根目录（src/ 的父目录）在导入路径中，才能执行 `from src.cli import ...`
-    # 直接运行 `python src/main.py` 时 sys.path[0] 是 src/，这里必须补上父目录。
+    # 确保项目根目录（src/ 的父目录）在导入路径中，才能执行 `from loop_ollama.cli import ...`
+    # 直接运行 `python src/loop_ollama/main.py` 时 sys.path[0] 是 src/，这里必须补上父目录。
     src_dir = os.path.dirname(os.path.abspath(__file__))
     project_root = os.path.dirname(src_dir)
     if project_root not in sys.path:
         sys.path.insert(0, project_root)
 
     # 委托给 CLI
-    from src.cli import main as cli_main
+    from loop_ollama.cli import main as cli_main
     return cli_main()
 
 

@@ -12,7 +12,7 @@ from pathlib import Path
 import sys
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.tool_registry import ToolRegistry, ToolResult
+from loop_ollama.tool_registry import ToolRegistry, ToolResult
 
 
 class TestToolDefinitions:

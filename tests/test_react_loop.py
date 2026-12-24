@@ -21,14 +21,14 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.react_loop import ReactLoop
-from src.ollama_client import (
+from loop_ollama.react_loop import ReactLoop
+from loop_ollama.ollama_client import (
     ChatResponse,
     OllamaConnectionError,
     OllamaTimeoutError,
     OllamaAPIError,
 )
-from src.state_manager import StateManager
+from loop_ollama.state_manager import StateManager
 
 
 # ── Fixtures ──────────────────────────────────────────────────

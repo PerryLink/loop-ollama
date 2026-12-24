@@ -14,7 +14,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.state_manager import (
+from loop_ollama.state_manager import (
     StateManager,
     StateFileNotFoundError,
     StateSchemaValidationError,
